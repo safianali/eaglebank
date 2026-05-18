@@ -1,0 +1,12 @@
+# Compiled binary
+eaglebank
+
+# Go test binaries
+*.test
+
+# Go workspace (local development)
+go.work
+go.work.sum
+
+# Output files
+*.out

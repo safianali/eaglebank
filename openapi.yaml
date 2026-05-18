@@ -1,0 +1,1121 @@
+openapi: 3.1.0
+info:
+  title: Take home tech task
+  version: v1.0.0
+  description: |-
+    We want you to create a REST API for Eagle Bank which conforms to this OpenAPI specification which allows a user to create, fetch, update and delete a bank account and deposit or withdraw money from the account. These will be stored as transactions against a bank account which be retrieved but not modified or deleted.
+tags:
+  - name: account
+    description: Manage a bank account
+  - name: transaction
+    description: Manage transactions on a bank account
+  - name: user
+    description: Manage a user
+  - name: auth
+    description: Authenticate a user
+paths:
+  /v1/auth/token:
+    post:
+      tags:
+        - auth
+      description: Authenticate a user and return a JWT token
+      operationId: authenticateUser
+      requestBody:
+        description: Login credentials
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      responses:
+        '200':
+          description: Authentication successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '400':
+          description: Invalid details supplied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BadRequestErrorResponse"
+        '413':
+          description: Request body is too large
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '415':
+          description: Request body must be application/json
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '401':
+          description: Invalid email or password
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '500':
+          description: An unexpected error occurred
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /v1/accounts:
+    post:
+      tags:
+        - account
+      description: Create a new bank account
+      operationId: createAccount
+      security:
+        - bearerAuth: []
+      requestBody:
+        description: Create a new bank account for the user
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBankAccountRequest'
+        required: true
+      responses:
+        '201':
+          description: Bank Account has been created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BankAccountResponse'
+        '400':
+          description: Invalid details supplied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BadRequestErrorResponse"
+        '413':
+          description: Request body is too large
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '415':
+          description: Request body must be application/json
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '401':
+          description: Access token is missing or invalid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '403':
+          description: The user is not allowed to create a bank account
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '500':
+          description: An unexpected error occurred
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    get:
+      tags:
+        - account
+      description: List accounts
+      operationId: listAccounts
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: The list of bank accounts
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListBankAccountsResponse'
+        '401':
+          description: Access token is missing or invalid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '500':
+          description: An unexpected error occurred
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /v1/accounts/{accountNumber}:
+    get:
+      tags:
+        - account
+      description: Fetch account by account number.
+      operationId: fetchAccountByAccountNumber
+      parameters:
+        - name: accountNumber
+          in: path
+          description: Account number of the bank account
+          required: true
+          schema:
+            type: string
+            pattern: ^01\d{6}$
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: The bank account details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BankAccountResponse'
+        '400':
+          description: The request didn't supply all the necessary data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BadRequestErrorResponse"
+        '401':
+          description: The user was not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '403':
+          description: The user is not allowed to access the bank account details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '404':
+          description: Bank account was not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '500':
+          description: An unexpected error occurred
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      tags:
+        - account
+      description: Update account by account number.
+      operationId: updateAccountByAccountNumber
+      parameters:
+        - name: accountNumber
+          in: path
+          description: Account number of the bank account
+          required: true
+          schema:
+            type: string
+            pattern: ^01\d{6}$
+      security:
+        - bearerAuth: []
+      requestBody:
+        description: Update bank account details for the user
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateBankAccountRequest'
+        required: true
+      responses:
+        '200':
+          description: The updated bank account details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BankAccountResponse'
+        '400':
+          description: The request didn't supply all the necessary data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BadRequestErrorResponse"
+        '413':
+          description: Request body is too large
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '415':
+          description: Request body must be application/json
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '401':
+          description: Access token is missing or invalid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '403':
+          description: The user is not allowed to update the bank account details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '404':
+          description: Bank account was not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '500':
+          description: An unexpected error occurred
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      tags:
+        - account
+      description: Delete account by account number.
+      operationId: deleteAccountByAccountNumber
+      parameters:
+        - name: accountNumber
+          in: path
+          description: Account number of the bank account
+          required: true
+          schema:
+            type: string
+            pattern: ^01\d{6}$
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: The bank account has been deleted
+        '400':
+          description: The request didn't supply all the necessary data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BadRequestErrorResponse"
+        '401':
+          description: Access token is missing or invalid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '403':
+          description: The user is not allowed to delete the bank account details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '404':
+          description: Bank account was not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '409':
+          description: Bank account cannot be deleted while balance is non-zero
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '500':
+          description: An unexpected error occurred
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /v1/accounts/{accountNumber}/transactions:
+    post:
+      tags:
+        - transaction
+      description: Create a transaction
+      operationId: createTransaction
+      parameters:
+        - name: accountNumber
+          in: path
+          description: Account number of the bank account
+          required: true
+          schema:
+            type: string
+            pattern: ^01\d{6}$
+      requestBody:
+        description: Create a new transaction
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTransactionRequest'
+        required: true
+      security:
+        - bearerAuth: []
+      responses:
+        '201':
+          description: Transaction has been created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionResponse'
+        '400':
+          description: Invalid details supplied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequestErrorResponse'
+        '413':
+          description: Request body is too large
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '415':
+          description: Request body must be application/json
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '401':
+          description: Access token is missing or invalid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '403':
+          description: The user is not allowed to create transactions on this bank account
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '404':
+          description: Bank account was not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '422':
+          description: Insufficient funds to process transaction
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '500':
+          description: An unexpected error occurred
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    get:
+      tags:
+        - transaction
+      description: List transactions
+      operationId: listAccountTransaction
+      parameters:
+        - name: accountNumber
+          in: path
+          description: Account number of the bank account
+          required: true
+          schema:
+            type: string
+            pattern: ^01\d{6}$
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: The list of transaction details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListTransactionsResponse'
+        '400':
+          description: The request didn't supply all the necessary data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BadRequestErrorResponse"
+        '401':
+          description: Access token is missing or invalid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '403':
+          description: The user is not allowed to access the transactions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '404':
+          description: Bank account was not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '500':
+          description: An unexpected error occurred
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /v1/accounts/{accountNumber}/transactions/{transactionId}:
+    get:
+      tags:
+        - transaction
+      description: Fetch transaction by ID.
+      operationId: fetchAccountTransactionByID
+      parameters:
+        - name: accountNumber
+          in: path
+          description: Account number of the bank account
+          required: true
+          schema:
+            type: string
+            pattern: ^01\d{6}$
+        - name: transactionId
+          in: path
+          description: ID of the transaction
+          required: true
+          schema:
+            type: string
+            pattern: ^tan-[A-Za-z0-9]+$
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: The transaction details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionResponse'
+        '400':
+          description: The request didn't supply all the necessary data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BadRequestErrorResponse"
+        '401':
+          description: Access token is missing or invalid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '403':
+          description: The user is not allowed to access the transaction
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '404':
+          description: Bank account or transaction was not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '500':
+          description: An unexpected error occurred
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /v1/users:
+    post:
+      tags:
+        - user
+      description: Create a new user
+      operationId: createUser
+      requestBody:
+        description: Create a new user
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateUserRequest'
+        required: true
+      responses:
+        '201':
+          description: User has been created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '400':
+          description: Invalid details supplied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BadRequestErrorResponse"
+        '413':
+          description: Request body is too large
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '415':
+          description: Request body must be application/json
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '500':
+          description: An unexpected error occurred
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /v1/users/{userId}:
+    get:
+      tags:
+        - user
+      description: Fetch user by ID.
+      operationId: fetchUserByID
+      parameters:
+        - name: userId
+          in: path
+          description: ID of the user
+          required: true
+          schema:
+            type: string
+            pattern: ^usr-[A-Za-z0-9]+$
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: The user details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '400':
+          description: The request didn't supply all the necessary data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BadRequestErrorResponse"
+        '401':
+          description: Access token is missing or invalid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '403':
+          description: The user is not allowed to access these user details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '404':
+          description: User was not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '500':
+          description: An unexpected error occurred
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      tags:
+        - user
+      description: Update user by ID.
+      operationId: updateUserByID
+      parameters:
+        - name: userId
+          in: path
+          description: ID of the user
+          required: true
+          schema:
+            type: string
+            pattern: ^usr-[A-Za-z0-9]+$
+      security:
+        - bearerAuth: []
+      requestBody:
+        description: Update user details
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserRequest'
+        required: true
+      responses:
+        '200':
+          description: The updated user details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '400':
+          description: The request didn't supply all the necessary data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BadRequestErrorResponse"
+        '413':
+          description: Request body is too large
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '415':
+          description: Request body must be application/json
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '401':
+          description: Access token is missing or invalid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '403':
+          description: The user is not allowed to update these user details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '404':
+          description: User was not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '500':
+          description: An unexpected error occurred
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      tags:
+        - user
+      description: Delete user by ID.
+      operationId: deleteUserByID
+      parameters:
+        - name: userId
+          in: path
+          description: ID of the user
+          required: true
+          schema:
+            type: string
+            pattern: ^usr-[A-Za-z0-9]+$
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: The user has been deleted
+        '400':
+          description: The request didn't supply all the necessary data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BadRequestErrorResponse"
+        '404':
+          description: User was not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '401':
+          description: Access token is missing or invalid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '403':
+          description: The user is not allowed to delete this user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '409':
+          description: A user cannot be deleted when they are associated with a bank account
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '500':
+          description: An unexpected error occurred
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+components:
+  schemas:
+    CreateBankAccountRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+        - accountType
+      properties:
+        name:
+          type: string
+          minLength: 1
+          pattern: .*\S.*
+          examples:
+            - "Personal Bank Account"
+            - "My Account"
+        accountType:
+          type: string
+          enum: 
+            - "personal"
+    UpdateBankAccountRequest:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name:
+          type: string
+          minLength: 1
+          pattern: .*\S.*
+          examples:
+            - "Personal Bank Account"
+            - "My Account"
+        accountType:
+          type: string
+          enum: 
+            - "personal"
+    ListBankAccountsResponse:
+      type: object
+      required:
+        - accounts
+      properties:
+        accounts:
+          type: array
+          items:
+             $ref: "#/components/schemas/BankAccountResponse"
+    BankAccountResponse:
+      type: object
+      required:
+        - accountNumber
+        - sortCode
+        - name
+        - accountType
+        - balance
+        - currency
+        - createdTimestamp
+        - updatedTimestamp
+      properties:
+        accountNumber:
+          type: string
+          pattern: ^01\d{6}$
+          examples:
+            - "01234567"
+            - "01765432"
+        sortCode:
+          type: string
+          enum: 
+            - "10-10-10"
+        name:
+          type: string
+        accountType:
+          type: string
+          enum: 
+            - "personal"
+        balance:
+          type: number
+          format: double
+          multipleOf: 0.01
+          minimum: 0.00
+          maximum: 10000.00
+          description: "Currency amount with up to two decimal places"
+          examples:
+            - 0.00
+            - 1000.00
+        currency:
+          type: string
+          enum:
+            - "GBP"
+        createdTimestamp:
+          type: string
+          format: 'date-time'
+        updatedTimestamp:
+          type: string
+          format: 'date-time'
+    CreateTransactionRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - amount
+        - currency
+        - type
+      properties:
+        amount:
+          type: number
+          format: double
+          multipleOf: 0.01
+          minimum: 0.01
+          maximum: 10000.00
+          description: "Currency amount with up to two decimal places"
+          examples:
+            - 10.99
+            - 1000.00
+        currency:
+          type: string
+          enum:
+            - "GBP"
+        type:
+          type: string
+          enum: 
+            - "deposit"
+            - "withdrawal"
+        reference:
+          type: string
+    ListTransactionsResponse:
+      type: object
+      required:
+        - transactions
+      properties:
+        transactions:
+          type: array
+          items:
+             $ref: "#/components/schemas/TransactionResponse"
+    TransactionResponse:
+      type: object
+      required:
+        - id
+        - amount
+        - currency
+        - type
+        - createdTimestamp
+      properties:
+        id: 
+          type: string
+          pattern: ^tan-[A-Za-z0-9]+$
+          examples:
+            - tan-123abc
+        amount:
+          type: number
+          format: double
+          multipleOf: 0.01
+          minimum: 0.01
+          maximum: 10000.00
+        currency:
+          type: string
+          enum:
+            - "GBP"
+        type:
+          type: string
+          enum: 
+            - "deposit"
+            - "withdrawal"
+        reference:
+          type: string
+        userId:
+          type: string
+          pattern: ^usr-[A-Za-z0-9]+$
+          examples: 
+            - usr-abc123
+        createdTimestamp:
+          type: string
+          format: 'date-time'
+    CreateUserRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+        - address
+        - phoneNumber
+        - email
+        - password
+      properties:
+        name:
+          type: string
+          minLength: 1
+          pattern: .*\S.*
+          examples:
+            - "Test User"
+        address:
+          type: object
+          additionalProperties: false
+          required:
+            - line1
+            - town
+            - county
+            - postcode
+          properties:
+            line1:
+              type: string
+              minLength: 1
+              pattern: .*\S.*
+            line2:
+              type: string
+            line3:
+              type: string
+            town:
+              type: string
+              minLength: 1
+              pattern: .*\S.*
+            county:
+              type: string
+              minLength: 1
+              pattern: .*\S.*
+            postcode:
+              type: string
+              minLength: 1
+              pattern: .*\S.*
+        phoneNumber:
+          type: string
+          pattern: ^\+[1-9]\d{1,14}$
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+          minLength: 8
+          maxLength: 72
+    UpdateUserRequest:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name:
+          type: string
+          minLength: 1
+          pattern: .*\S.*
+          examples:
+            - "Test User"
+        address:
+          type: object
+          additionalProperties: false
+          required:
+            - line1
+            - town
+            - county
+            - postcode
+          properties:
+            line1:
+              type: string
+              minLength: 1
+              pattern: .*\S.*
+            line2:
+              type: string
+            line3:
+              type: string
+            town:
+              type: string
+              minLength: 1
+              pattern: .*\S.*
+            county:
+              type: string
+              minLength: 1
+              pattern: .*\S.*
+            postcode:
+              type: string
+              minLength: 1
+              pattern: .*\S.*
+        phoneNumber:
+          type: string
+          pattern: ^\+[1-9]\d{1,14}$
+        email:
+          type: string
+          format: email
+    UserResponse:
+      type: object
+      required:
+        - id
+        - name
+        - address
+        - phoneNumber
+        - email
+        - createdTimestamp
+        - updatedTimestamp
+      properties:
+        id:
+          type: string
+          pattern: ^usr-[A-Za-z0-9]+$
+        name:
+          type: string
+          examples:
+            - "Test User"
+        address:
+          type: object
+          required:
+            - line1
+            - town
+            - county
+            - postcode
+          properties:
+            line1:
+              type: string
+            line2:
+              type: string
+            line3:
+              type: string
+            town:
+              type: string
+            county:
+              type: string
+            postcode:
+              type: string
+        phoneNumber:
+          type: string
+          pattern: ^\+[1-9]\d{1,14}$
+        email:
+          type: string
+          format: email
+        createdTimestamp:
+          type: string
+          format: 'date-time'
+        updatedTimestamp:
+          type: string
+          format: 'date-time'
+    ErrorResponse:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+    LoginRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+          minLength: 1
+          maxLength: 72
+    TokenResponse:
+      type: object
+      required:
+        - token
+      properties:
+        token:
+          type: string
+          description: JWT bearer token
+    BadRequestErrorResponse:
+      type: object
+      required:
+        - message
+        - details
+      properties:
+        message:
+          type: string
+        details:
+          type: array
+          items:
+            type: object
+            required:
+              - field
+              - message
+              - type
+            properties:
+              field:
+                type: string
+              message:
+                type: string
+              type:
+                type: string
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
